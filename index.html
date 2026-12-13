@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exámenes de Conquistadores</title>
+<style>
+:root{--ink:#1b2333;--mut:#5b6678;--line:#d9dee8;--bg:#f3f5fa;--card:#fff;--brand:#1f3fd0;--brand2:#e8edff;--ok:#0e7a4f;--warn:#b45309}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px #0000000a}
+.top .in{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;color:var(--brand);letter-spacing:.2px}
+.prog{flex:1;min-width:160px}
+.prog small{color:var(--mut);display:block;margin-bottom:3px}
+.bar{height:8px;background:var(--brand2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600}
+.btn.sec{background:#fff;color:var(--brand)}
+.btn.ghost{background:#fff;color:var(--mut);border-color:var(--line)}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 80px;display:grid;grid-template-columns:1fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.info{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px}
+.info label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.info input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.map{display:flex;flex-wrap:wrap;gap:6px}
+.map a{width:34px;height:30px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--line);font-size:13px;color:var(--mut);text-decoration:none;background:#fff}
+.map a.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+h2.sec{margin:18px 0 2px;font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--brand)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px}
+.q.done{border-color:#b9c6ff}
+.q h3{font-size:16px;margin:0 0 10px;font-weight:650;display:flex;gap:10px}
+.q h3 b{flex:none;min-width:30px;height:30px;border-radius:8px;background:var(--brand2);color:var(--brand);display:grid;place-items:center;font-size:14px}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;color:var(--ink)}
+.opt:hover{border-color:#9fb0ff;background:#f7f9ff}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #9aa5bd;display:grid;place-items:center;font-weight:700;font-size:13px;color:#5b6678}
+.opt.sel{border-color:var(--brand);background:var(--brand2)}
+.opt.sel .l{background:var(--brand);border-color:var(--brand);color:#fff}
+.open{border-style:dashed}
+.open li{margin:4px 0}
+.review h2{margin:0 0 4px}
+.review .acts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.miss{color:var(--warn);font-weight:600}
+.scroll{overflow-x:auto;background:#e7eaf2;padding:14px;border-radius:10px}
+/* ===== Hoja de respuestas (pantalla e impresión) ===== */
+.sheet{width:190mm;margin:0 auto;background:#fff;color:#000;padding:8mm 6mm;font-family:Arial,Helvetica,sans-serif}
+.sheet h1{font-size:15pt;text-align:center;margin:0 0 1mm;letter-spacing:.5px}
+.sheet .sub{text-align:center;font-size:9.5pt;margin-bottom:4mm}
+.sheet .hd{display:grid;grid-template-columns:1.6fr 1.2fr .9fr .7fr;gap:4mm;font-size:9.5pt;margin-bottom:3mm}
+.sheet .hd div{border-bottom:.3mm solid #000;min-height:6.5mm;padding-top:1mm;white-space:nowrap;overflow:hidden}
+.sheet .hd span{font-weight:700;margin-right:1mm}
+.sheet .ins{font-size:9pt;border:.3mm solid #000;padding:1.5mm 2.5mm;margin-bottom:4mm}
+.sheet .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.sheet .col{border:.3mm solid #000;border-radius:1.5mm;padding:1mm 2mm}
+.sheet .row{display:flex;align-items:center;height:9mm;border-bottom:.2mm solid #ddd}
+.sheet .row:last-child{border-bottom:0}
+.sheet .row .n{width:8.5mm;font-weight:700;font-size:10pt;text-align:right;margin-right:2.5mm}
+.sheet .b{width:6.4mm;height:6.4mm;border:.35mm solid #000;border-radius:50%;margin-right:2mm;display:grid;place-items:center;font-size:8pt;font-weight:700;color:#000;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.sheet .b.f{background:#000;color:#fff}
+.sheet .b.na{border:.25mm dashed #aaa;color:#bbb;font-weight:400}
+.sheet .note{font-size:8.5pt;margin-top:3mm}
+.sheet .foot{display:flex;justify-content:space-between;font-size:9pt;margin-top:4mm}
+#printArea{display:none}
+@media (max-width:640px){.info{grid-template-columns:1fr}.top .in{gap:8px}}
+@media print{
+  @page{size:letter;margin:9mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .sheet{padding:0;width:auto}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1 id="ttl">Examen</h1><select id="ex" aria-label="Elegir examen" style="padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff"><option value="amigo">Clase de Amigo</option><option value="comp">Clase de Compañero</option></select>
+  <div class="prog"><small id="pt"></small><div class="bar"><i id="pb"></i></div></div>
+  <button class="btn sec" onclick="goReview()">Hoja de respuestas</button>
+</div></header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="info">
+      <div><label for="nm">Nombre</label><input id="nm" placeholder="Nombre del Conquistador"></div>
+      <div><label for="cl">Club</label><input id="cl" placeholder="Club"></div>
+      <div><label for="dt">Fecha</label><input id="dt" type="date"></div>
+    </div>
+    <p style="margin:12px 0 8px;color:var(--mut);font-size:14px">Toca la respuesta para marcarla; vuelve a tocarla para quitarla. Ir a la pregunta:</p>
+    <div class="map" id="map"></div>
+  </section>
+
+  <section id="qs"></section>
+
+  <section class="card open" id="openq"></section>
+
+  <section class="card review" id="review">
+    <h2>Hoja de respuestas</h2>
+    <div id="status" style="color:var(--mut)"></div>
+    <div class="acts">
+      <button class="btn" onclick="printSheet(false)">🖨 Imprimir hoja con mis respuestas</button>
+      <button class="btn sec" onclick="printSheet(true)">Imprimir hoja en blanco</button>
+      <button class="btn ghost" onclick="resetAll()">Empezar de nuevo</button>
+    </div>
+    <div class="scroll"><div id="preview"></div></div>
+  </section>
+</main>
+<div id="printArea"></div>
+
+<script>
+const EXAMS = {"amigo": {"title": "Examen de Amigo", "q": [{"n": 1, "sec": "Requisitos generales", "q": "¿Cuál es el orden correcto de las frases del Voto del Conquistador?", "o": ["Por la gracia de Dios, seré bondadoso, puro y leal; guardaré la Ley, seré amigo de Dios y siervo de la humanidad", "Por la gracia de Dios, seré leal, puro y bondadoso; seré siervo de Dios, guardaré la Ley y amigo de la humanidad", "Por la gracia de Dios, seré puro, bondadoso y leal; guardaré la Ley, seré siervo de Dios y amigo de la humanidad", "Por la gracia de Dios, seré puro, leal y obediente; guardaré la Ley, seré siervo de Dios y de la humanidad"]}, {"n": 2, "sec": "Requisitos generales", "q": "¿Cuál de estas frases NO pertenece a la Ley del Conquistador?", "o": ["Seré amigo de la humanidad", "Tener una mirada franca", "Hacer mandados para Dios", "Conservar una canción en el corazón"]}, {"n": 3, "sec": "Requisitos generales", "q": "En la Ley, ¿qué frase viene inmediatamente después de «Cumplir con la parte que me toca»?", "o": ["Ser cortés y obediente", "Cuidar mi cuerpo", "Observar la devoción matutina", "Tener una mirada franca"]}, {"n": 4, "sec": "Requisitos generales", "q": "Verdadero o falso: El certificado del club de libros de Amigo exige un libro de misiones, uno de naturaleza o ciencia, uno de biografías y solo uno publicado por la iglesia.", "o": ["Verdadero", "Falso"]}, {"n": 5, "sec": "Investigación bíblica", "q": "¿Cuál grupo contiene SOLO libros históricos del Antiguo Testamento?", "o": ["Rut, Esdras, Nehemías y Ester", "Josué, Jueces, Job y Rut", "Esdras, Nehemías, Ester y Daniel", "Deuteronomio, Josué, Samuel y Reyes"]}, {"n": 6, "sec": "Investigación bíblica", "q": "¿Cuántos libros forman los Profetas Menores?", "o": ["17", "5", "12", "10"]}, {"n": 7, "sec": "Investigación bíblica", "q": "¿Cuál de estos libros se agrupa con los Profetas Mayores?", "o": ["Oseas", "Lamentaciones", "Zacarías", "Eclesiastés"]}, {"n": 8, "sec": "Investigación bíblica", "q": "¿Qué libro está entre Abdías y Miqueas?", "o": ["Jonás", "Amós", "Nahúm", "Joel"]}, {"n": 9, "sec": "Investigación bíblica", "q": "¿Cuál es el orden correcto de los libros poéticos?", "o": ["Salmos, Proverbios, Job, Eclesiastés, Cantares", "Job, Salmos, Proverbios, Eclesiastés, Cantares", "Salmos, Job, Proverbios, Cantares, Eclesiastés", "Job, Salmos, Eclesiastés, Proverbios, Cantares"]}, {"n": 10, "sec": "Investigación bíblica", "q": "¿Qué pasaje contiene los Diez Mandamientos?", "o": ["Salmo 8:5-9", "Mateo 5:3-12", "Mateo 6:9-13", "Éxodo 20:3-17"]}, {"n": 11, "sec": "Investigación bíblica", "q": "¿Qué texto presenta que Jesús crecía en sabiduría, estatura y gracia?", "o": ["Lucas 4:16", "Efesios 6:1", "Lucas 2:52", "Marcos 1:35"]}, {"n": 12, "sec": "Investigación bíblica", "q": "¿Qué enseña Marcos 1:35?", "o": ["Jesús bendijo a los niños", "Jesús entró a la sinagoga en sábado", "Jesús se levantó muy de madrugada para orar", "Jesús enseñó el Padrenuestro a la multitud"]}, {"n": 13, "sec": "Investigación bíblica", "q": "En el Salmo 23, después de «verdes pastos», el pastor guía junto a...", "o": ["La puerta del redil", "Ríos caudalosos", "Montes altos", "Aguas de reposo"]}, {"n": 14, "sec": "Investigación bíblica", "q": "¿Con qué declaración comienza el Salmo 46?", "o": ["Alzaré mis ojos a los montes", "Dios es nuestro amparo y fortaleza", "El Señor es mi pastor", "El que habita al abrigo del Altísimo"]}, {"n": 15, "sec": "Investigación bíblica", "q": "¿Cuál de estos relatos muestra a Dios preservando a su pueblo por medio de una reina valiente?", "o": ["Ester", "Jonás", "Rut", "José"]}, {"n": 16, "sec": "Sirviendo a otros", "q": "¿Cuál actitud refleja mejor a un buen ciudadano que considera injusta una norma escolar?", "o": ["Convencer a otros de ignorarla", "Cumplirla mientras plantea su inquietud con respeto por la vía correcta", "Cumplirla solo cuando lo observan", "Desobedecerla en secreto"]}, {"n": 17, "sec": "Historia denominacional", "q": "¿Cuántas personas se bautizaron en Jerusalén el día de Pentecostés, según Hechos 2?", "o": ["Unas quinientas", "Unas cinco mil", "Unas tres mil", "Ciento veinte"]}, {"n": 18, "sec": "Historia denominacional", "q": "¿Por qué los valdenses se refugiaron en las montañas?", "o": ["Para escapar de la persecución y conservar su fe en la Biblia", "Para dedicarse al comercio", "Para huir del terremoto de Lisboa", "Para fundar un reino independiente"]}, {"n": 19, "sec": "Historia denominacional", "q": "¿Qué frase bíblica transformó a Martín Lutero?", "o": ["Hasta 2300 tardes y mañanas", "El justo por la fe vivirá", "Sin obras la fe es muerta", "Amarás a tu prójimo como a ti mismo"]}, {"n": 20, "sec": "Historia denominacional", "q": "¿Por qué se llama a Juan Wiclef «la estrella matutina de la Reforma»?", "o": ["Porque anticipó la Reforma y promovió la Biblia en inglés", "Porque clavó las 95 tesis", "Porque dirigió la Dieta de Worms", "Porque estudiaba astronomía"]}, {"n": 21, "sec": "Historia denominacional", "q": "Las dos Margaritas de Wigtown murieron porque...", "o": ["Fueron víctimas de un terremoto", "Defendieron la autoridad del rey sobre la iglesia", "Se negaron a renunciar a sus convicciones religiosas", "Naufragaron como misioneras"]}, {"n": 22, "sec": "Historia denominacional", "q": "Verdadero o falso: El gran terremoto de Lisboa ocurrió antes del día oscuro de 1780 y de la caída de estrellas de 1833.", "o": ["Verdadero", "Falso"]}, {"n": 23, "sec": "Salud y bienestar físico", "q": "¿Cuál es la mejor definición de temperancia?", "o": ["Uso moderado de todo, incluso de lo dañino", "Abstinencia de todo alimento sabroso", "Hacer ejercicio sin límite", "Uso adecuado de lo bueno y abstinencia total de lo dañino"]}, {"n": 24, "sec": "Salud y bienestar físico", "q": "Según Daniel 1:8, Daniel...", "o": ["Ayunó cuarenta días", "Exigió comer en la mesa del rey", "Pidió salir de Babilonia", "Propuso en su corazón no contaminarse"]}, {"n": 25, "sec": "Salud y bienestar físico", "q": "¿Cuál grupo de alimentos aporta principalmente proteínas?", "o": ["Sandía, melón y pepino", "Aceite, margarina y crema", "Frijoles, lentejas, soya y huevo", "Arroz, yuca y pan"]}, {"n": 26, "sec": "Salud y bienestar físico", "q": "¿Qué nutriente es la principal fuente rápida de energía?", "o": ["Agua", "Carbohidratos", "Vitaminas", "Minerales"]}, {"n": 27, "sec": "Estudio de la naturaleza", "q": "¿Cuál de estos NO es un insecto?", "o": ["Mariposa", "Araña", "Abeja", "Hormiga"]}, {"n": 28, "sec": "Estudio de la naturaleza", "q": "Verdadero o falso: Para identificar flores silvestres lo mejor es arrancar la mayor cantidad posible de ejemplares.", "o": ["Verdadero", "Falso"]}, {"n": 29, "sec": "Campamento y supervivencia", "q": "¿Qué nudo sirve para atar una persona sin que el lazo se corra ni apriete?", "o": ["As de guía", "Nudo falso", "Ballestrinque", "Lazo corredizo"]}, {"n": 30, "sec": "Campamento y supervivencia", "q": "¿Qué nudo es el más apropiado para iniciar un amarre sobre un palo?", "o": ["Nudo falso", "Nudo llano", "Ballestrinque", "Doble lazo"]}, {"n": 31, "sec": "Campamento y supervivencia", "q": "¿Cuál es el defecto del nudo falso?", "o": ["Solo funciona con cuerda mojada", "Se corre y no ofrece seguridad", "No se puede desatar nunca", "Corta la cuerda"]}, {"n": 32, "sec": "Campamento y supervivencia", "q": "El extremo de la cuerda con el que se trabaja se llama...", "o": ["Parte fija", "Seno", "Gaza", "Chicote"]}, {"n": 33, "sec": "Campamento y supervivencia", "q": "Al ver que alguien se ahoga y no eres rescatista, lo primero es...", "o": ["Esperar a que deje de moverse", "Pedir ayuda y alcanzarle o lanzarle algo que flote, sin entrar al agua", "Zambullirte por debajo para empujarlo", "Nadar hasta él y abrazarlo"]}, {"n": 34, "sec": "Campamento y supervivencia", "q": "Si una corriente te arrastra mar adentro, debes...", "o": ["Nadar con toda tu fuerza contra ella", "Bucear hasta el fondo", "Moverte bruscamente", "Mantener la calma, flotar y nadar en paralelo a la orilla para salir de ella"]}, {"n": 35, "sec": "Campamento y supervivencia", "q": "Ante la primera señal de tormenta, según el cuidado de las carpas de lona, conviene...", "o": ["Tensar al máximo todas las cuerdas", "Quitar todas las estacas", "Aflojar las cuerdas porque la lona y las cuerdas pueden encogerse", "Mojar la lona por dentro"]}, {"n": 36, "sec": "Campamento y supervivencia", "q": "Si estás perdido y anochece, la decisión más prudente es...", "o": ["Quedarte en un lugar seguro, orar, mantener la calma y hacer señales", "Caminar más rápido en cualquier dirección", "Separarte del grupo para buscar ayuda", "Seguir un atajo desconocido"]}, {"n": 37, "sec": "Campamento y supervivencia", "q": "Verdadero o falso: Es recomendable andar en bicicleta por el lado izquierdo de la calle en Nicaragua.", "o": ["Verdadero", "Falso"]}, {"n": 38, "sec": "Campamento y supervivencia", "q": "¿Qué longitud de rastro debe poder dejar y seguir un Amigo?", "o": ["2 kilómetros", "5 kilómetros", "500 metros", "8 kilómetros"]}, {"n": 39, "sec": "Campamento y supervivencia", "q": "En una cuerda, la vuelta que se forma cuando la soga pasa sobre sí misma se llama...", "o": ["Chicote", "Seno", "Parte fija", "Cabo muerto"]}, {"n": 40, "sec": "Campamento y supervivencia", "q": "Según las reglas de seguridad en casa, ante un cable eléctrico caído se debe...", "o": ["Moverlo con un palo mojado", "Pasarle por encima con cuidado", "Tocarlo para ver si tiene corriente", "Mantenerse alejado y avisar a un adulto"]}, {"n": 41, "sec": "Campamento y supervivencia", "q": "¿Cuál de estos es un uso práctico de la pañoleta en una emergencia?", "o": ["Apagar un fuego de aceite sacudiéndola", "Reemplazar un salvavidas", "Improvisar un cabestrillo o un vendaje", "Filtrar y volver potable el agua sin hervirla"]}, {"n": 42, "sec": "Avanzada: himnos e investigación bíblica", "q": "¿Qué parte del himno nacional de Nicaragua exige la sección avanzada?", "o": ["Ninguna, solo el del Conquistador", "La primera estrofa, cantada o tocada y explicada", "Solo el título", "Todo el himno escrito de memoria sin explicar"]}, {"n": 43, "sec": "Avanzada: himnos e investigación bíblica", "q": "¿Cuál es el tema central del Himno Nacional de Nicaragua?", "o": ["La navegación por los lagos", "La riqueza minera", "La paz y la gloria del trabajo en vez de la guerra", "La conquista de otras naciones"]}, {"n": 44, "sec": "Avanzada: himnos e investigación bíblica", "q": "¿Qué método elimina de forma más confiable los microorganismos del agua en un campamento?", "o": ["Hervirla vigorosamente al menos un minuto", "Dejarla reposar una hora", "Agregarle azúcar", "Colarla con una tela"]}, {"n": 45, "sec": "Avanzada: himnos e investigación bíblica", "q": "Verdadero o falso: Si el agua de un río se ve cristalina, puede beberse sin tratamiento.", "o": ["Verdadero", "Falso"]}, {"n": 46, "sec": "Avanzada: himnos e investigación bíblica", "q": "¿En qué capítulo de Juan Jesús ofrece agua viva a la mujer samaritana?", "o": ["Juan 3", "Juan 15", "Juan 9", "Juan 4"]}, {"n": 47, "sec": "Avanzada: himnos e investigación bíblica", "q": "¿Cuál cita presenta a Jehová como refugio del pobre u oprimido?", "o": ["Isaías 55:1", "Juan 7:38", "Salmo 9:9", "Apocalipsis 22:17"]}, {"n": 48, "sec": "Avanzada: servicio e historia", "q": "¿En qué universidad enseñó Martín Lutero?", "o": ["Praga", "Oxford", "París", "Wittenberg"]}, {"n": 49, "sec": "Avanzada: servicio e historia", "q": "¿Quién fue el reformador de Bohemia quemado en la hoguera?", "o": ["Juan Hus", "Juan Calvino", "Juan Knox", "Guillermo Tyndale"]}, {"n": 50, "sec": "Avanzada: servicio e historia", "q": "¿Dónde compareció Lutero ante la Dieta en 1521?", "o": ["Constanza", "Trento", "Ginebra", "Worms"]}, {"n": 51, "sec": "Avanzada: servicio e historia", "q": "La ciudad de Ginebra fue profundamente reformada con la predicación de...", "o": ["Arnoldo de Brescia", "Juan Calvino", "Juan Wesley", "Juan Hus"]}, {"n": 52, "sec": "Avanzada: servicio e historia", "q": "Los protestantes franceses fueron conocidos como...", "o": ["Valdenses", "Lolardos", "Hugonotes", "Puritanos"]}, {"n": 53, "sec": "Avanzada: servicio e historia", "q": "¿Quién estableció el centro misionero de Iona, en Escocia?", "o": ["Columba", "Agustín de Hipona", "Patricio", "Wiclef"]}, {"n": 54, "sec": "Avanzada: servicio e historia", "q": "¿Ante qué gobierno imperial fue juzgado y ejecutado Pablo, según la tradición?", "o": ["Augusto", "Tito", "Constantino", "Nerón"]}, {"n": 55, "sec": "Avanzada: salud, naturaleza y campamento", "q": "¿Cuál es el orden más seguro para encender una fogata?", "o": ["Limpiar, encender, poner combustible, revisar viento, leña", "Revisar viento, limpiar el área, poner combustible, colocar leña, encender", "Encender, limpiar, revisar viento, poner leña, combustible", "Poner leña, encender, limpiar, revisar viento, combustible"]}, {"n": 56, "sec": "Avanzada: salud, naturaleza y campamento", "q": "¿Qué forma de cocinar usa agua a temperatura de ebullición?", "o": ["Hornear", "Asar", "Hervir", "Freír"]}, {"n": 57, "sec": "Avanzada: salud, naturaleza y campamento", "q": "¿Cómo se entrega correctamente un hacha a otra persona?", "o": ["Con control, ofreciendo el mango y la hoja hacia abajo", "Ofreciendo la hoja primero", "Lanzándola suavemente", "Dejándola caer cerca de sus pies"]}, {"n": 58, "sec": "Avanzada: salud, naturaleza y campamento", "q": "Verdadero o falso: El cuchillo mojado debe guardarse de inmediato en la vaina para protegerlo.", "o": ["Verdadero", "Falso"]}, {"n": 59, "sec": "Avanzada: salud, naturaleza y campamento", "q": "Al cortar con cuchillo, lo correcto es...", "o": ["Cortar alejándose del cuerpo", "Cortar hacia la mano libre", "Usar el mango como martillo", "Apoyar el objeto en la rodilla"]}], "open": ["Escribe un versículo de Promesa, uno de Conducta y uno de Doctrina.", "Cita el versículo de salvación.", "Menciona 3 flores silvestres y 3 insectos de tu comunidad."]}, "comp": {"title": "Examen de Compañero", "q": [{"n": 1, "sec": "Requisitos generales", "q": "¿Cuál es el Lema de los Conquistadores?", "o": ["Salvar del pecado y guiar en el servicio", "El amor de Cristo nos constriñe", "El mensaje del advenimiento a todo el mundo en mi generación", "Por la gracia de Dios seré puro"]}, {"n": 2, "sec": "Requisitos generales", "q": "¿Qué referencia bíblica sustenta el Lema?", "o": ["2 Corintios 5:14", "Mateo 24:14", "1 Corintios 13:13", "2 Timoteo 3:15"]}, {"n": 3, "sec": "Requisitos generales", "q": "En el Lema, «constriñe» significa mejor...", "o": ["Prohíbe toda diversión", "Castiga al desobediente", "Impulsa u obliga interiormente a actuar", "Separa de los demás"]}, {"n": 4, "sec": "Investigación bíblica", "q": "¿En cuál grupo del Nuevo Testamento se ubica Hechos?", "o": ["Profecía", "Epístolas", "Evangelios", "Historia"]}, {"n": 5, "sec": "Investigación bíblica", "q": "¿Cuántos libros tiene el Nuevo Testamento?", "o": ["26", "27", "39", "66"]}, {"n": 6, "sec": "Investigación bíblica", "q": "¿Qué secuencia es correcta?", "o": ["Gálatas, Efesios, Filipenses, Colosenses", "Efesios, Filipenses, Gálatas, Colosenses", "Efesios, Gálatas, Colosenses, Filipenses", "Gálatas, Filipenses, Efesios, Colosenses"]}, {"n": 7, "sec": "Investigación bíblica", "q": "¿Qué libro está entre Filemón y Santiago?", "o": ["Hebreos", "Judas", "Tito", "1 Pedro"]}, {"n": 8, "sec": "Investigación bíblica", "q": "¿Qué texto enseña que, si confesamos nuestros pecados, Dios perdona y limpia?", "o": ["Miqueas 7:19", "Mateo 11:28", "1 Juan 1:9", "Juan 3:16"]}, {"n": 9, "sec": "Investigación bíblica", "q": "¿Qué invitación hace Jesús en Mateo 11:28?", "o": ["Buscar primero el reino", "Venir a Él los cansados para recibir descanso", "Ir a todas las naciones", "Velar porque no se sabe la hora"]}, {"n": 10, "sec": "Investigación bíblica", "q": "¿Qué pasaje presenta a Dios echando los pecados a lo profundo del mar?", "o": ["Ezequiel 33:11", "Salmo 103:13", "Eclesiastés 12:1", "Miqueas 7:18-19"]}, {"n": 11, "sec": "Investigación bíblica", "q": "¿Qué dos evangelios deben leerse en Compañero?", "o": ["Marcos y Lucas", "Mateo y Marcos", "Mateo y Juan", "Lucas y Juan"]}, {"n": 12, "sec": "Investigación bíblica", "q": "¿Cuál es el contenido de Mateo 28:18-20?", "o": ["El Padrenuestro", "Las señales del sol y la luna", "La comisión de hacer discípulos", "Las bienaventuranzas"]}, {"n": 13, "sec": "Investigación bíblica", "q": "¿Cuál NO es una de las bienaventuranzas de Mateo 5:3-12?", "o": ["Bienaventurados los poderosos", "Bienaventurados los pacificadores", "Bienaventurados los mansos", "Bienaventurados los misericordiosos"]}, {"n": 14, "sec": "Investigación bíblica", "q": "Según Mateo 24:14, el fin vendrá después de que...", "o": ["Cesen todas las guerras", "Todos los hombres crean", "Se reconstruya el templo", "El evangelio del reino sea predicado a todas las naciones"]}, {"n": 15, "sec": "Sirviendo a otros", "q": "¿Cuánto tiempo mínimo se dedico a un proyecto que beneficie a la comunidad o iglesia en la sección básica?", "o": ["Una hora", "Cinco horas", "Diez horas", "Quince minutos"]}, {"n": 16, "sec": "Sirviendo a otros", "q": "¿Cuál es la mejor muestra de ser un verdadero compañero?", "o": ["Publicar fotos de la ayuda sin permiso", "Dar lo que sobra sin preguntar", "Ayudar solo a los amigos", "Escuchar y atender una necesidad real con respeto y constancia"]}, {"n": 17, "sec": "Historia denominacional", "q": "¿Qué profecía estudió Guillermo Miller como clave de 1844?", "o": ["Apocalipsis 12:17", "Daniel 8:14", "Mateo 24:29", "Daniel 2:44"]}, {"n": 18, "sec": "Historia denominacional", "q": "Según la comprensión adventista, ¿qué obra inició Jesús en 1844?", "o": ["La purificación de la tierra con fuego", "Su reinado milenial", "El juicio investigador en el santuario celestial", "La construcción del templo de Jerusalén"]}, {"n": 19, "sec": "Historia denominacional", "q": "¿Cómo se conoce lo vivido cuando Cristo no regresó el 22 de octubre de 1844?", "o": ["La gran reforma", "El gran chasco", "El día oscuro", "El clamor de media noche"]}, {"n": 20, "sec": "Historia denominacional", "q": "En el principio día-año, un día profético equivale a...", "o": ["Un mes", "Mil años", "Siete años", "Un año literal"]}, {"n": 21, "sec": "Historia denominacional", "q": "¿Qué suceso ocurrió el 13 de noviembre de 1833?", "o": ["El día oscuro", "El gran chasco", "Una extraordinaria lluvia de estrellas", "El terremoto de Lisboa"]}, {"n": 22, "sec": "Historia denominacional", "q": "¿Quién escribió el tratado sobre el sábado cuya lectura influyó en José Bates?", "o": ["T. M. Preble", "Hiram Edson", "Josué V. Himes", "Charles Fitch"]}, {"n": 23, "sec": "Historia denominacional", "q": "¿A quién testificó Raquel Oakes acerca del sábado?", "o": ["Al predicador Frederick Wheeler", "A Urías Smith", "A J. N. Andrews", "A Guillermo Miller"]}, {"n": 24, "sec": "Historia denominacional", "q": "¿Quién publicó Señales de los Tiempos (Signs of the Times) en el movimiento millerita?", "o": ["Jaime White", "José Bates", "Josué V. Himes", "Josías Litch"]}, {"n": 25, "sec": "Historia denominacional", "q": "¿Quién preparó con Charles Fitch el diagrama profético de 1843?", "o": ["Hiram Edson", "Apollos Hale", "Josué Himes", "Urías Smith"]}, {"n": 26, "sec": "Historia denominacional", "q": "¿Qué judío alemán convertido predicó el advenimiento por Europa y Medio Oriente?", "o": ["Edward Irving", "Manuel Lacunza", "Henry Drummond", "José Wolff"]}, {"n": 27, "sec": "Historia denominacional", "q": "¿A qué denominación pertenecía la familia Harmon?", "o": ["Presbiteriana", "Luterana", "Metodista", "Bautista del Séptimo Día"]}, {"n": 28, "sec": "Historia denominacional", "q": "¿Qué edad tenía Elena Harmon al ser bautizada por inmersión en 1842?", "o": ["17 años", "14 años", "10 años", "12 años"]}, {"n": 29, "sec": "Historia denominacional", "q": "¿Quién nació en Gorham, Maine, el 26 de noviembre de 1827?", "o": ["Elena Harmon de White", "Jaime White", "Annie Smith", "Raquel Oakes"]}, {"n": 30, "sec": "Historia denominacional", "q": "¿Cómo se titulaba el folleto de José Bates sobre el sábado (1846)?", "o": ["El conflicto de los siglos", "Pensamientos sobre Daniel", "La historia del sábado", "El sábado del séptimo día, una señal perpetua"]}, {"n": 31, "sec": "Salud y bienestar físico", "q": "¿Qué comparación usa Pablo en 1 Corintios 9:24-27?", "o": ["La vida cristiana como una carrera que requiere dominio propio", "La fe como una semilla", "El creyente como pámpano", "La iglesia como un edificio"]}, {"n": 32, "sec": "Salud y bienestar físico", "q": "¿Cuál lista contiene solo remedios naturales de los ocho?", "o": ["Ayuno, vitaminas, aire y sol", "Música, agua, dieta y medicina", "Aire puro, luz solar, descanso y temperancia", "Café, descanso, agua y ejercicio"]}, {"n": 33, "sec": "Salud y bienestar físico", "q": "¿Cuál completa los ocho remedios junto a aire, sol, temperancia, descanso, ejercicio, alimentación y agua?", "o": ["Medicamentos preventivos", "Recreación electrónica", "Ayuno diario", "Confianza en el poder divino"]}, {"n": 34, "sec": "Salud y bienestar físico", "q": "¿Qué componente del tabaco es el principal responsable de la adicción?", "o": ["Alquitrán", "Nicotina", "Amoníaco", "Monóxido de carbono"]}, {"n": 35, "sec": "Salud y bienestar físico", "q": "¿Qué gas del humo reduce la capacidad de la sangre para transportar oxígeno?", "o": ["Helio", "Monóxido de carbono", "Oxígeno", "Nitrógeno"]}, {"n": 36, "sec": "Salud y bienestar físico", "q": "Verdadero o falso: El humo de segunda mano no perjudica a quienes no fuman.", "o": ["Verdadero", "Falso"]}, {"n": 37, "sec": "Estudio de la naturaleza", "q": "¿Qué característica es exclusiva de las aves actuales?", "o": ["Sangre caliente", "Poner huevos", "Volar", "Plumas"]}, {"n": 38, "sec": "Campamento y supervivencia", "q": "En una zona templada del hemisferio norte, con reloj de agujas, el sur se halla...", "o": ["Entre el minutero y las 6", "En la bisectriz entre la aguja horaria apuntada al sol y las 12", "Donde apunta el minutero", "En el número 6 siempre"]}, {"n": 39, "sec": "Campamento y supervivencia", "q": "Verdadero o falso: La Estrella Polar indica aproximadamente el norte.", "o": ["Verdadero", "Falso"]}, {"n": 40, "sec": "Campamento y supervivencia", "q": "¿Cuál punto intermedio queda entre el sur y el oeste?", "o": ["Suroeste", "Noreste", "Noroeste", "Sureste"]}, {"n": 41, "sec": "Campamento y supervivencia", "q": "¿Cuál es el peor lugar para acampar?", "o": ["Un claro lejos de ramas secas", "Un terreno alto con buen drenaje", "Un sitio cercano a agua pero elevado", "El cauce seco de un río"]}, {"n": 42, "sec": "Campamento y supervivencia", "q": "¿Qué nudo se usa para unir cuerdas de diferente grosor?", "o": ["Nudo falso", "Nudo llano", "Vuelta de escota", "Margarita"]}, {"n": 43, "sec": "Campamento y supervivencia", "q": "¿Para qué sirve el nudo margarita?", "o": ["Acortar una cuerda o aislar una parte dañada sin cortarla", "Iniciar una fogata", "Formar un lazo corredizo", "Unir dos postes"]}, {"n": 44, "sec": "Campamento y supervivencia", "q": "¿Qué nudo es característico para unir hilos de pesca o cuerdas resbaladizas?", "o": ["Vuelta de braza", "Pescador", "Cote", "Tensor"]}, {"n": 45, "sec": "Campamento y supervivencia", "q": "¿Qué amarra une dos palos que se cruzan y tienden a separarse o no se tocan?", "o": ["Continua", "Diagonal", "Redonda", "Llana de unión paralela"]}, {"n": 46, "sec": "Campamento y supervivencia", "q": "¿Qué amarra sirve para unir dos palos paralelos y prolongarlos?", "o": ["Circular o redonda", "Cuadrada", "Continua", "Diagonal"]}, {"n": 47, "sec": "Campamento y supervivencia", "q": "Una persona tose con fuerza tras atragantarse y puede hablar. ¿Qué haces?", "o": ["Le das agua y pan", "Metes los dedos a ciegas en su boca", "Compresiones abdominales inmediatas", "La animas a seguir tosiendo, vigilas y pides ayuda si empeora"]}, {"n": 48, "sec": "Campamento y supervivencia", "q": "Un adulto consciente no puede hablar, toser ni respirar. La respuesta correcta es...", "o": ["Hacerlo beber agua", "Acostarlo y esperar", "Pedir ayuda y alternar golpes entre los omóplatos con compresiones abdominales", "Sacudirlo por los hombros"]}, {"n": 49, "sec": "Campamento y supervivencia", "q": "Para una mujer en embarazo avanzado atragantada, las compresiones se hacen en...", "o": ["El ombligo", "El cuello", "El centro del pecho", "La parte baja del abdomen"]}, {"n": 50, "sec": "Campamento y supervivencia", "q": "En un bebé menor de un año atragantado se usan...", "o": ["Compresiones abdominales de Heimlich", "Sacudidas boca abajo", "Barrido a ciegas con el dedo", "Golpes en la espalda y compresiones en el pecho"]}, {"n": 51, "sec": "Campamento y supervivencia", "q": "¿Cuál grupo corresponde a nudos nuevos de la clase de Compañero?", "o": ["Margarita, vuelta de escota, pescador, vuelta de braza y tensor", "Cote, ballestrinque, margarita, llano y falso", "Pescador, tensor, as de guía, corredizo y cote", "Falso, llano, corredizo, doble lazo y as de guía"]}, {"n": 52, "sec": "Avanzada: bandera, Biblia y servicio", "q": "¿Cuál es la disposición de franjas de la bandera de Nicaragua?", "o": ["Blanco, azul y blanco, horizontales", "Azul, blanco y azul, horizontales", "Azul, blanco y rojo", "Azul, blanco y azul, verticales"]}, {"n": 53, "sec": "Avanzada: bandera, Biblia y servicio", "q": "¿Cuántos volcanes aparecen en el escudo nacional?", "o": ["Tres", "Cinco", "Siete", "Dos"]}, {"n": 54, "sec": "Avanzada: bandera, Biblia y servicio", "q": "¿Cuál es un uso correcto de la bandera nacional?", "o": ["Mantenerla limpia, íntegra y sin dejar que toque el suelo", "Izarla rota si es antigua", "Colocarla invertida en actos festivos", "Usarla como mantel"]}, {"n": 55, "sec": "Avanzada: bandera, Biblia y servicio", "q": "¿Cuántas horas de servicio comunitario pide la sección avanzada?", "o": ["Ocho", "Dos", "Una", "Cinco"]}, {"n": 56, "sec": "Avanzada: historia", "q": "¿Qué libro profético se asocia con el librito dulce en la boca y amargo en el vientre, anticipo del chasco?", "o": ["Apocalipsis, capítulo 10", "Malaquías, capítulo 4", "Joel, capítulo 2", "Daniel, capítulo 2"]}, {"n": 57, "sec": "Avanzada: historia", "q": "¿Quién recibió la comprensión sobre el santuario al día siguiente del chasco?", "o": ["Samuel Snow", "Hiram Edson", "Guillermo Miller", "José Bates"]}, {"n": 58, "sec": "Avanzada: historia", "q": "¿Quién impulsó el mensaje del «clamor de media noche» señalando el 22 de octubre?", "o": ["Frederick Wheeler", "Josué Himes", "Samuel S. Snow", "T. M. Preble"]}, {"n": 59, "sec": "Avanzada: historia", "q": "¿De qué región eran Henry Drummond, Edward Irving y William Cunninghame, voceros proféticos?", "o": ["Suiza", "Estados Unidos", "Alemania", "Gran Bretaña"]}, {"n": 60, "sec": "Avanzada: salud, naturaleza y aire libre", "q": "¿Qué fogata es más adecuada para proyectar calor en una dirección?", "o": ["Estrella", "Reflector", "Pirámide", "Trinchera"]}, {"n": 61, "sec": "Avanzada: salud, naturaleza y aire libre", "q": "¿Cómo se confirma que una fogata está apagada?", "o": ["Se moja, se revuelve y se repite hasta que no haya calor", "Se cubre con hojas secas", "Se tapa con un poco de tierra y se abandona", "Se espera que no haya llama"]}], "open": ["Menciona 5 pájaros y 5 árboles.", "Indica los 8 puntos cardinales.", "Menciona 10 nudos diferentes que contiene tu tabla de nudos."]}};
+let EXAM,Q,OPEN,KEY;
+const L = ["A","B","C","D"];
+let ans = {}, info = {name:"",club:"",date:""};
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){ans=s.ans||{};info=Object.assign(info,s.info||{})}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans,info}))}catch(e){}}
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function build(){
+  let h="",sec=null;
+  Q.forEach(q=>{
+    if(q.sec!==sec){sec=q.sec;h+=`<h2 class="sec">${esc(sec)}</h2>`}
+    h+=`<article class="q" id="q${q.n}"><h3><b>${q.n}</b><span>${esc(q.q)}</span></h3><div class="opts">`+
+      q.o.map((t,i)=>`<button class="opt" data-n="${q.n}" data-i="${i}"><span class="l">${L[i]}</span><span>${esc(t)}</span></button>`).join("")+`</div></article>`;
+  });
+  document.getElementById("qs").innerHTML=h;
+  document.getElementById("map").innerHTML=Q.map(q=>`<a href="#q${q.n}" id="m${q.n}">${q.n}</a>`).join("");
+  document.getElementById("openq").innerHTML=`<h3 style="margin:0 0 6px">Preguntas de respuesta escrita</h3><p style="margin:0 0 6px;color:var(--mut);font-size:14px">Estas no llevan círculo: se contestan por escrito aparte.</p><ol style="margin:0;padding-left:20px">`+OPEN.map(t=>`<li>${esc(t)}</li>`).join("")+`</ol>`;
+  ["nm","cl","dt"].forEach((id,k)=>{document.getElementById(id).value=info[["name","club","date"][k]]||""});
+  if(!info.date){info.date=new Date().toISOString().slice(0,10);document.getElementById("dt").value=info.date}
+}
+function paint(skipQ){
+  const done=Object.keys(ans).length;
+  document.getElementById("pt").textContent=`${done} de ${Q.length} respondidas`;
+  document.getElementById("pb").style.width=(done/Q.length*100)+"%";
+  if(!skipQ) Q.forEach(q=>{
+    const card=document.getElementById("q"+q.n);
+    card.classList.toggle("done",ans[q.n]!==undefined);
+    card.querySelectorAll(".opt").forEach((b,i)=>b.classList.toggle("sel",ans[q.n]===i));
+    document.getElementById("m"+q.n).classList.toggle("on",ans[q.n]!==undefined);
+  });
+  const miss=Q.filter(q=>ans[q.n]===undefined).map(q=>q.n);
+  document.getElementById("status").innerHTML=miss.length?`Te faltan <span class="miss">${miss.length}</span> pregunta(s): ${miss.join(", ")}.`:"Todas las preguntas están respondidas.";
+  document.getElementById("preview").innerHTML=sheetHTML(false);
+}
+function sheetHTML(blank){
+  const per=Math.ceil(Q.length/3);
+  let cols="";
+  for(let c=0;c<3;c++){
+    cols+=`<div class="col">`+Q.slice(c*per,c*per+per).map(q=>{
+      let b="";
+      for(let i=0;i<4;i++){
+        const na=i>=q.o.length;
+        const f=!blank&&ans[q.n]===i;
+        b+=`<div class="b${f?" f":""}${na?" na":""}">${L[i]}</div>`;
+      }
+      return `<div class="row"><div class="n">${q.n}</div>${b}</div>`;
+    }).join("")+`</div>`;
+  }
+  const v=(x)=>blank?"":esc(x||"");
+  const d=(!blank&&info.date)?info.date.split("-").reverse().join("/"):"";
+  const done=Object.keys(ans).length;
+  const vf=Q.filter(q=>q.o.length===2).map(q=>q.n).join(", ");
+  return `<div class="sheet"><h1>HOJA DE RESPUESTAS</h1><div class="sub">${EXAM} · Club de Conquistadores</div>
+  <div class="hd"><div><span>Nombre:</span>${v(info.name)}</div><div><span>Club:</span>${v(info.club)}</div><div><span>Fecha:</span>${d}</div><div><span>Nota:</span></div></div>
+  <div class="ins"><b>Instrucciones:</b> pinta por completo el círculo de la letra que consideres correcta (una sola por pregunta). En las preguntas de verdadero o falso usa solo A = Verdadero y B = Falso${vf?` (preguntas ${vf})`:""}. Los círculos grises no se usan.</div>
+  <div class="cols">${cols}</div>
+  <div class="note"><b>Respuesta escrita (en hoja aparte):</b> ${OPEN.map((t,i)=>`${i+1}) ${esc(t)}`).join(" &nbsp; ")}</div>
+  <div class="foot"><span>Total de preguntas: ${Q.length}</span><span>${blank?"":`Marcadas: ${done} de ${Q.length}`}</span><span>Puntos: ______ / ${Q.length}</span></div></div>`;
+}
+function printSheet(blank){
+  if(!blank){const miss=Q.length-Object.keys(ans).length;
+    if(miss&&!confirm(`Faltan ${miss} preguntas sin responder. ¿Imprimir de todos modos?`)) return;}
+  document.getElementById("printArea").innerHTML=sheetHTML(blank);
+  window.print();
+}
+function goReview(){document.getElementById("review").scrollIntoView()}
+function resetAll(){if(confirm("¿Borrar todas las respuestas y empezar de nuevo?")){ans={};save();paint()}}
+function init(){
+  document.getElementById("qs").addEventListener("click",e=>{
+    const b=e.target.closest(".opt"); if(!b) return;
+    const n=+b.dataset.n,i=+b.dataset.i;
+    if(ans[n]===i) delete ans[n]; else ans[n]=i;
+    save(); paint();
+  });
+  ["nm","cl","dt"].forEach((id,k)=>document.getElementById(id).addEventListener("input",e=>{info[["name","club","date"][k]]=e.target.value;save();paint(true)}));
+  document.getElementById("ex").addEventListener("change",e=>{try{localStorage.setItem("examen-ultimo",e.target.value)}catch(_){};setExam(e.target.value);scrollTo(0,0)});
+  let id="amigo";try{id=localStorage.getItem("examen-ultimo")||"amigo"}catch(_){}
+  if(!EXAMS[id]) id="amigo";
+  document.getElementById("ex").value=id; setExam(id);
+}
+function setExam(id){
+  const x=EXAMS[id]; EXAM=x.title; Q=x.q; OPEN=x.open; KEY="examen-"+id+"-v1";
+  ans={}; info={name:"",club:"",date:""};
+  load(); build(); paint();
+  document.getElementById("ttl").textContent=EXAM;
+  document.title=EXAM;
+}
+init();
+</script>
+</body>
+</html>
